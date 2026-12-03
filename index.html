@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breezeway Fans · Standard Work &amp; Levelling</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#191919; --ink2:#5f6368; --line:#e3e5e8;
+  --brand:#1f3a5f; --brand2:#2f5d8a; --accent:#c8102e;
+  --ok:#0a7d2c; --warn:#b26a00; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{background:var(--brand);color:#fff;padding:18px 28px 0}
+header h1{margin:0;font-size:22px;font-weight:600}
+header h1 small{font-weight:400;color:#cfdbea;font-size:15px}
+header p{margin:4px 0 14px;color:#cfdbea;font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#cfdbea;padding:10px 16px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;font-family:inherit}
+nav button.active{background:var(--bg);color:var(--brand);font-weight:600}
+nav button:hover:not(.active){background:rgba(255,255,255,.08);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:22px 24px 60px}
+section.tab{display:none}
+section.tab.active{display:block}
+.intro{background:#e8eef6;border-radius:10px;padding:12px 16px;margin-bottom:18px;color:#24344d;font-size:14px}
+.intro b{color:var(--brand)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:minmax(300px,390px) 1fr}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--brand)}
+.card h3{font-size:13px;margin:14px 0 6px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
+.card p{margin:6px 0}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+label span.u{color:var(--ink2);font-size:12px;margin-left:4px}
+input[type=number],input[type=text],select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #cfd3d8;border-radius:6px;width:110px;background:#fff}
+input[type=text].wide{width:100%}
+select{width:auto;max-width:230px}
+input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:10px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kpi .v{font-size:26px;font-weight:600;line-height:1.15}
+.kpi .l{font-size:12px;color:var(--ink2)}
+.kpi.ok .v{color:var(--ok)} .kpi.bad .v{color:var(--bad)} .kpi.warn .v{color:var(--warn)}
+.formula{font-family:Cambria,Georgia,serif;background:#f7f8fa;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px}
+.formula .r{color:var(--accent);font-weight:600}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.t th{color:var(--ink2);font-weight:600;font-size:12.5px}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t input{width:80px}
+table.t tr.sel td{background:#f0f4fa}
+.seq{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.chip{width:24px;height:24px;border-radius:5px;color:#fff;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.chip.sm{width:18px;height:18px;font-size:10px}
+.chip.stop{outline:3px solid var(--bad);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--ink2);margin-top:8px}
+.msg{border-radius:8px;padding:9px 12px;margin-top:10px;font-size:14px}
+.msg.ok{background:#e6f4ea;color:#0b5a23}.msg.bad{background:#fdecea;color:#8a1c1c}.msg.warn{background:#fff4e0;color:#7a4a00}
+.q{background:#fffaf0;border-radius:10px;padding:12px 16px;margin-top:18px;font-size:14px}
+.q h4{margin:0 0 6px;color:#7a4a00;font-size:14px}
+.q ol{margin:0;padding-left:20px}
+.q li{margin:3px 0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+.tip{position:fixed;pointer-events:none;background:#1f2933;color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .08s;z-index:10;white-space:nowrap}
+.gantt{display:grid;gap:2px;margin-top:6px}
+.gantt .cell{height:22px;border-radius:3px;display:flex;overflow:hidden}
+.gantt .cell div{height:100%}
+.gantt .lab{font-size:11px;color:var(--ink2);text-align:center}
+.small{font-size:12.5px;color:var(--ink2)}
+.toggle{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.toggle button{font:inherit;font-size:13px;border:1px solid #cfd3d8;background:#fff;padding:5px 10px;border-radius:16px;cursor:pointer}
+.toggle button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.case div{background:#f7f8fa;border-radius:8px;padding:10px 12px;font-size:13.5px}
+.case b{color:var(--brand)}
+.tbtn{font:inherit;font-size:13px;border:1px solid #cfd3d8;background:#fff;padding:5px 10px;border-radius:16px;cursor:pointer}
+.tbtn:hover{background:#f0f4fa}
+table.t select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid #cfd3d8;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Breezeway Fans Ltd · Standard Work &amp; Levelling <small>· practice case</small></h1>
+  <p>Standard times, capacity, takt and staffing, and production levelling in the domestic focused factory</p>
+  <nav id="nav">
+    <button data-t="t0" class="active">0 · The case</button>
+    <button data-t="t1">1 · Standard time &amp; capacity</button>
+    <button data-t="t2">2 · Takt &amp; work balance</button>
+    <button data-t="t3">3 · Levelling the schedule</button>
+  </nav>
+</header>
+<main>
+
+<!-- ============ TAB 0 ============ -->
+<section class="tab active" id="t0">
+  <div class="card">
+    <h2>Breezeway Fans Ltd (fictional): where we are</h2>
+    <p>Breezeway makes Desk and Tower fans for the domestic market, and Wall and Duct fans for industry. In earlier sessions Breezeway set up a <b>focused factory for domestic fans</b>, designed its two linked workcells and cut changeover times with SMED. This session asks the next questions: <b>how long should each job take, how many people does the cell need, and should Desk and Tower fans be made in big batches or a little of each every day?</b></p>
+    <div class="case">
+      <div><b>Demand</b><br>Desk 900 / month (45 / day)<br>Tower 600 / month (30 / day)<br>20 working days, mix 60% Desk, 40% Tower</div>
+      <div><b>Time</b><br>2 shifts × 7.5 h = 900 min (54,000 s) per day<br>Takt = 54,000 ÷ 75 = <b>720 s</b> per fan<br>+15% demand: 1,725 / month, takt ≈ 626 s</div>
+      <div><b>Machining &amp; winding cell</b><br>Bottleneck: motor winder, 480 s Desk, 600 s Tower, plus 30 s to unload/load<br>Winder changeover 8 min; CNC lathe and mill 15 min each</div>
+      <div><b>Assembly &amp; test cell (3 workers)</b><br>Worker 1: fit motor, wiring, blades (D 450 s, T 560 s)<br>Worker 2: guard, controls, fasten (D 390 s, T 520 s)<br>Worker 3: test and pack (D 540 s, T 660 s)</div>
+    </div>
+    <p class="note">Times are the same as in the workcell and SMED sessions. Walking time inside the assembly cell is ignored here to keep the sums simple.</p>
+  </div>
+  <div class="q"><h4>The questions for this session</h4><ol>
+    <li>How do we set a fair standard time for a task such as wiring, and what can the winder really make in a day? (tab 1)</li>
+    <li>What is the takt time, how many workers does the assembly cell need, and how should the work be shared between them? (tab 2)</li>
+    <li>Should Breezeway make all its Desk fans first, or a little of each every week, every day, or fan by fan? (tab 3)</li>
+  </ol></div>
+</section>
+
+<!-- ============ TAB 1 ============ -->
+<section class="tab" id="t1">
+  <div class="intro"><b>Goal:</b> turn stopwatch readings from Breezeway's wiring station into a standard task time. Then use the winder's standard times to work out how many fans the machining cell can make in a day, and whether that meets demand.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>A. Standard time: wiring a Desk fan</h2>
+      <label>Observed times (s), comma-separated</label>
+      <input type="text" class="wide" id="obs" value="155, 162, 158, 165, 160, 157, 163, 160">
+      <label>Performance rating <span><input type="number" id="pr" value="100" step="5"><span class="u">%</span></span></label>
+      <label>Allowance (personal, fatigue, delay) <span><input type="number" id="af" value="12.5" step="0.5"><span class="u">%</span></span></label>
+      <label>Workers doing the task together (crew) <span><input type="number" id="crew" value="1" min="1" step="1"><span class="u">people</span></span></label>
+      <div class="formula" id="stdF"></div>
+      <h3>Three operators rotate on wiring</h3>
+      <table class="t" id="wk">
+        <thead><tr><th>Operator</th><th class="n">Std time (s)</th><th class="n">Share of fans (%)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="formula" id="wF"></div>
+      <h2 style="margin-top:16px">B. Capacity of the motor winder</h2>
+      <label>Time per fan, C (before setups) <span><input type="number" id="cC" value="558" step="1"><span class="u">s</span></span></label>
+      <div class="small">Weighted: 60% × (480 + 30) + 40% × (600 + 30) = 558 s</div>
+      <label>Changeover time <span><input type="number" id="cS" value="8" step="0.5"><span class="u">min</span></span></label>
+      <label>Fans between changeovers (batch) <span><input type="number" id="cB" value="37.5" step="0.5"><span class="u">fans</span></span></label>
+      <div class="small">Daily batches: 45 Desk then 30 Tower = 75 fans with 2 changeovers, so 37.5 fans per changeover</div>
+      <label>Available time per day, T <span><input type="number" id="cT" value="900" step="10"><span class="u">min</span></span></label>
+      <label>Daily demand <span><input type="number" id="cD" value="75" step="1"><span class="u">fans</span></span></label>
+      <div class="toggle"><button id="p75" class="on">Demand 75 / day</button><button id="p86">+15%: 86.25 / day</button></div>
+    </div>
+    <div>
+      <div class="kpis" id="k1"></div>
+      <div class="card">
+        <h2>Winder capacity N against batch size</h2>
+        <div class="small">N = T ÷ (C + m), where m = changeover time ÷ batch size. The red dashed line is daily demand.</div>
+        <div id="ch1"></div>
+        <div id="m1"></div>
+      </div>
+      <div class="q"><h4>Try this</h4><ol>
+        <li>Time study of <b>Tower</b> wiring: readings 204, 208, 203, 210, 205, 207, 206, 205 s; the operator works a little slower than normal (rating 95%); allowance 12.5%. Type them in. What is the normal time, and the standard time? Why is the standard time <i>longer</i> than the readings even though the operator was slow?</li>
+        <li>Three operators take turns on Tower wiring: 215 s (40% of fans), 220 s (40%) and 235 s (20%). Type them into the table. What is the weighted standard time?</li>
+        <li>Packing a Tower carton is done by two people together. The pair’s readings average 100 s, rating 100%, allowance 20%. What is the standard task time, and what is the labour content? (Set the crew to 2.)</li>
+        <li>SMED has cut the winder changeover to 3 min. What is the winder’s capacity with a batch of one? With a batch of two? What is the smallest batch at 75 fans a day, and at +15% demand?</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="tab" id="t2">
+  <div class="intro"><b>Goal:</b> work out the takt time, the minimum number of workers for the assembly cell, and how to share the eight assembly tasks between them so that no worker is slower than takt. Then find the standard WIP and its lead time.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Demand and available time</h2>
+      <label>Desk fans per month <span><input type="number" id="wbD" value="900" step="15"></span></label>
+      <label>Tower fans per month <span><input type="number" id="wbT" value="600" step="15"></span></label>
+      <div class="toggle"><button id="wb100" class="on">1,500 a month</button><button id="wb115">+15%: 1,725 a month</button></div>
+      <label>Working days per month <span><input type="number" id="wbDays" value="20" step="1"></span></label>
+      <label>Available time per day <span><input type="number" id="wbAvail" value="900" step="10"><span class="u">min</span></span></label>
+      <div class="formula" id="wbTakt"></div>
+      <h3>Workers and tasks</h3>
+      <label>Number of workers <span><input type="number" id="wbN" value="3" min="1" max="6" step="1"></span></label>
+      <table class="t"><thead><tr><th>#</th><th>Task</th><th class="n">Desk (s)</th><th class="n">Tower (s)</th><th class="n">Worker</th></tr></thead>
+      <tbody id="wbTasks"></tbody></table>
+      <div class="btnrow" style="display:flex;gap:8px;margin-top:8px"><button class="tbtn" id="wbReset">Reset to current allocation</button></div>
+      <h3>Standard work-in-process</h3>
+      <label>Buffer WIP (fans waiting between workers) <span><input type="number" id="wbBuf" value="0" min="0" step="1"><span class="u">fans</span></span></label>
+    </div>
+    <div>
+      <div class="kpis" id="kWB"></div>
+      <div class="card">
+        <h2>Work balance chart (yamazumi)</h2>
+        <div class="small">Each worker has two stacked bars: Desk (blue) and Tower (orange). Each block is one task, numbered as in the table. The red dashed line is the takt time: a bar above it is a worker who cannot keep up with that model.</div>
+        <div id="chWB"></div>
+        <div id="mWB"></div>
+      </div>
+      <div class="q"><h4>Try this</h4><ol>
+        <li>Work out the takt time by hand for 1,500 and for 1,725 fans a month.</li>
+        <li>What is the minimum number of workers from the formula (total work content ÷ takt)? With the current allocation, does every worker keep within takt? What changes at +15% demand?</li>
+        <li>At +15% demand, reallocate the tasks between 3 workers so that no worker is above takt for either model. Hint: in a U-shaped cell one worker can do a task at the start and a task at the end of the line.</li>
+        <li>Could 2 workers run the cell at normal demand? At +15% demand, add a 4th worker and share the tasks as evenly as you can. What balance efficiency can you reach, and is the 4th worker worth it?</li>
+        <li>Standard WIP: how many fans are in the cell with one fan per worker? Add a buffer of 1 fan before worker 3. Use Little's law to find the lead time through the cell.</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="tab" id="t3">
+  <div class="intro"><b>Goal:</b> compare four ways of scheduling the domestic focused factory for one month. Customers take the same number of fans every day. Watch the finished-fan stock, backorders and the time lost to changeovers.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Monthly requirements</h2>
+      <table class="t"><thead><tr><th>Model</th><th class="n">Monthly demand</th><th class="n">Opening stock</th></tr></thead>
+      <tbody id="in2"></tbody></table>
+      <label>Working days per month <span><input type="number" id="days" value="20" min="4" step="1"></span></label>
+      <label>Available time per day <span><input type="number" id="avail" value="900" step="10"><span class="u">min</span></span></label>
+      <label>Cycle time per fan <span><input type="number" id="ct2" value="9.8" step="0.1"><span class="u">min</span></span></label>
+      <div class="small">Assembly cell CT with 3 workers (worker 3, weighted 588 s)</div>
+      <label>Changeover time (Desk ↔ Tower) <span><input type="number" id="co2" value="15" step="1"><span class="u">min</span></span></label>
+      <div class="small">15 min = CNC lathe and mill before SMED</div>
+      <label>Daily demand variation (±) <span><input type="number" id="var2" value="0" step="5"><span class="u">%</span></span></label>
+      <h3>Schedule policy</h3>
+      <div class="toggle" id="pol">
+        <button data-p="month" class="on">(a) Monthly batches</button>
+        <button data-p="week">(b) Weekly level</button>
+        <button data-p="day">(c) Daily level</button>
+        <button data-p="mmp">(d) Mixed model</button>
+      </div>
+      <label>Mixed-model sequence <span><input type="text" id="mmpSeq2" value="DTDTD" style="width:130px"></span></label>
+      <label style="justify-content:flex-start"><input type="checkbox" id="hold2" checked style="width:auto"> Start each period's work only when that period starts (no working ahead)</label>
+      <div class="small" id="polDesc"></div>
+    </div>
+    <div>
+      <div class="kpis" id="k2"></div>
+      <div class="card">
+        <h2>What runs each day</h2>
+        <div class="legend" id="leg2"></div>
+        <div class="gantt" id="gantt"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Finished fans in stock at the end of each day</h2>
+        <div class="small">Below zero means a backorder: customers were not served on time.</div>
+        <div class="legend" id="leg2b"></div>
+        <div id="ch2"></div>
+      </div>
+      <div class="q"><h4>Try this</h4><ol>
+        <li>Under (a) monthly batches with no opening stock, how many days are Tower fans on backorder? How much opening stock of Tower fans would Breezeway need?</li>
+        <li>Switch to (b) and (c). What happens to average stock and backorders? What happens to the number of changeovers and the time they take?</li>
+        <li>Run (d) DTDTD with the 15-minute changeover. Why can't the factory keep up? How short must the changeover be? Compare with your SMED results.</li>
+        <li>Add a new Pedestal fan at 300 per month. Which policies still work?</li>
+        <li>Add ±20% daily demand variation. Which policy copes best, and why does a levelled schedule still need a small buffer stock?</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const fmt=(v,d=1)=>Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-10)+'px'}
+function hideTip(){tip.style.opacity=0}
+function kpi(v,l,cls=''){return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}</div></div>`}
+function gcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b]}return a}
+function nice(max){if(max<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(max)));const m=max/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
+/* Breezeway models */
+const BW={D:{n:'Desk',c:'#257de0'},T:{n:'Tower',c:'#f47230'},P:{n:'Pedestal',c:'#00a383'}};
+/* Toyota models (slides) */
+const TY={A:{n:'Sedan',c:'#257de0'},B:{n:'Hatchback',c:'#f47230'},C:{n:'SUV',c:'#00a383'},D:{n:'Truck',c:'#d99500'}};
+const chip=(k,map,cls='')=>`<span class="chip ${cls}" style="background:${map[k]?map[k].c:'#9aa0a6'}">${k}</span>`;
+
+function lineChart(el,series,o){
+  const W=o.w||760,H=o.h||300,m={l:56,r:20,t:14,b:40};
+  let xs=[],ys=[];series.forEach(s=>s.pts.forEach(p=>{xs.push(p[0]);ys.push(p[1])}));
+  (o.hlines||[]).forEach(h=>ys.push(h.y));
+  let x0=o.xmin??Math.min(...xs),x1=o.xmax??Math.max(...xs);
+  let yMin=Math.min(0,...ys),yMax=Math.max(...ys);
+  const st=nice((yMax-yMin)/5||1);yMin=Math.floor(yMin/st)*st;yMax=Math.ceil(yMax/st)*st;if(yMax===yMin)yMax=yMin+st;
+  const X=v=>m.l+(v-x0)/(x1-x0||1)*(W-m.l-m.r),Y=v=>m.t+(yMax-v)/(yMax-yMin)*(H-m.t-m.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(let v=yMin;v<=yMax+1e-9;v+=st){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-9?'#9aa0a6':'#eceef1'}" stroke-width="1"/><text x="${m.l-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#5f6368">${fmt(v,st<1?1:0)}</text>`}
+  (o.xTicks||[]).forEach(t=>{s+=`<text x="${X(t)}" y="${H-m.b+16}" font-size="11" text-anchor="middle" fill="#5f6368">${t}</text>`});
+  if(o.xlab)s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" font-size="12" text-anchor="middle" fill="#5f6368">${o.xlab}</text>`;
+  if(o.ylab)s+=`<text transform="translate(13,${(m.t+H-m.b)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#5f6368">${o.ylab}</text>`;
+  (o.hlines||[]).forEach(h=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.color}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-m.r}" y="${Y(h.y)-5}" font-size="11.5" text-anchor="end" fill="${h.color}">${h.label||''}</text>`});
+  series.forEach(se=>{
+    let d='';se.pts.forEach((p,i)=>{if(i===0)d+=`M${X(p[0])},${Y(p[1])}`;else if(se.step)d+=`H${X(p[0])}V${Y(p[1])}`;else d+=`L${X(p[0])},${Y(p[1])}`});
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.dash?1.5:2.2}" ${se.dash?'stroke-dasharray="5 4" opacity=".75"':''} stroke-linejoin="round"/>`;
+    if(se.marks)se.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.2" fill="${se.color}" stroke="#fff" stroke-width="1.5"/>`});
+  });
+  s+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="#5f6368" stroke-width="1" opacity="0"/><rect class="hit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  s+='</svg>';el.innerHTML=s;
+  const svg=el.querySelector('svg'),hit=svg.querySelector('.hit'),xh=svg.querySelector('.xh');
+  hit.addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*W;
+    let xv=x0+(px-m.l)/(W-m.l-m.r)*(x1-x0); if(o.snap)xv=Math.round(xv);
+    let html=`<b>${o.tipX?o.tipX(xv):fmt(xv,0)}</b>`;
+    series.filter(se=>!se.noTip).forEach(se=>{let best=null;se.pts.forEach(p=>{if(se.step){if(p[0]<=xv+1e-9)best=p}else if(!best||Math.abs(p[0]-xv)<Math.abs(best[0]-xv))best=p});if(best)html+=`<br><span style="color:${se.color}">■</span> ${se.name}: ${fmt(best[1],o.tipDec??0)}`});
+    const cx=X(Math.max(x0,Math.min(x1,xv)));xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('opacity',.5);
+    showTip(e,html)});
+  hit.addEventListener('mouseleave',()=>{hideTip();xh.setAttribute('opacity',0)});
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('active',s.id===b.dataset.t));
+  ({t0:()=>{},t1:run1,t2:runWB,t3:run2})[b.dataset.t]();
+});
+
+/* ================= TAB 1 ================= */
+let workers=[{n:'Operator 1',t:175,s:40},{n:'Operator 2',t:180,s:40},{n:'Operator 3 (new)',t:195,s:20}];
+function drawWorkers(){
+  const tb=$('wk').querySelector('tbody');
+  tb.innerHTML=workers.map((w,i)=>`<tr><td>${w.n}</td><td class="n"><input type="number" data-i="${i}" data-k="t" value="${w.t}" step="1"></td><td class="n"><input type="number" data-i="${i}" data-k="s" value="${w.s}" step="5"></td></tr>`).join('');
+  tb.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{workers[+inp.dataset.i][inp.dataset.k]=parseFloat(inp.value)||0;run1()});
+}
+function run1(){
+  const obs=$('obs').value.split(/[,;\s]+/).map(parseFloat).filter(isFinite);
+  const avg=obs.length?obs.reduce((a,b)=>a+b,0)/obs.length:0;
+  const pr=num('pr')/100,af=1+num('af')/100;const std=avg*pr*af;const crew=Math.max(1,Math.round(num('crew')));
+  $('stdF').innerHTML=`Actual time (mean of ${obs.length}) = ${fmt(avg,1)} s<br>Normal time = ${fmt(avg,1)} × ${fmt(pr,2)} = ${fmt(avg*pr,1)} s (an average worker at 100% pace)<br>Standard time = ${fmt(avg*pr,1)} × ${fmt(af,3)} = <span class="r">${fmt(std,1)} s</span>`+(crew>1?`<br>Labour content = ${fmt(std,1)} s × ${crew} people = <span class="r">${fmt(std*crew,1)} s</span> (use for staffing and cost)`:'');
+  const tot=workers.reduce((a,w)=>a+w.s,0)||1;const wt=workers.reduce((a,w)=>a+w.t*w.s,0)/tot;
+  $('wF').innerHTML=`Weighted standard time = Σ(time × share) ÷ Σ share = <span class="r">${fmt(wt,1)} s</span>${Math.abs(tot-100)>0.01?` <span style="color:var(--warn);font-size:13px">(shares add to ${fmt(tot,0)}%)</span>`:''}`;
+  const C=num('cC'),S=num('cS')*60,B=Math.max(0.5,num('cB')),T=num('cT')*60,D=num('cD');
+  const mm=S/B,N=T/(C+mm),ok=N>=D-1e-9;
+  const gap=T/D-C;const bmin=gap>0?Math.ceil(S/gap):Infinity;const smed1=Math.max(0,T/D-C);
+  $('k1').innerHTML=kpi(fmt(std,1)+' s','Standard time, wiring')+kpi(fmt(wt,1)+' s','Weighted, 3 operators')+kpi(fmt(N,1),'Winder capacity N (fans/day)',ok?'ok':'bad')+kpi(isFinite(bmin)?bmin.toLocaleString('en-GB'):'none','Smallest batch that meets demand',isFinite(bmin)?'':'bad')+kpi(gap>0?fmt(smed1/60,1)+' min':'none','Longest changeover for a batch of one',gap>0?'':'bad');
+  const pts=[];const bMax=Math.max(60,Math.ceil(B*2/10)*10);for(let b=1;b<=bMax;b+=Math.max(0.5,bMax/150))pts.push([b,T/(C+S/b)]);
+  lineChart($('ch1'),[{name:'Capacity N',color:'#257de0',pts}],{h:280,xlab:'Fans between changeovers (batch size)',ylab:'Fans per day',xmin:0,xmax:bMax,xTicks:[0,bMax*.25,bMax*.5,bMax*.75,bMax].map(v=>Math.round(v)),hlines:[{y:D,color:'#c62828',label:'Demand '+fmt(D,D%1?2:0)},{y:T/C,color:'#5f6368',label:'No-changeover limit '+fmt(T/C,1)}],tipX:x=>'Batch '+fmt(x,1),tipDec:1,aria:'Winder capacity against batch size'});
+  $('m1').innerHTML=`<div class="msg ${ok?'ok':'bad'}">Batch of ${fmt(B,1)}: N = ${fmt(T,0)} s ÷ (${fmt(C,1)} + ${fmt(mm,1)}) s = <b>${fmt(N,1)} fans/day</b>, which ${ok?'meets':'does <b>not</b> meet'} demand of ${fmt(D,D%1?2:0)}.${T/C<D?' Even with no changeovers the winder cannot meet demand: Breezeway needs less winding time per fan, more available time or a second winder.':''}</div>`;
+}
+['obs','pr','af','crew','cC','cS','cB','cT','cD'].forEach(id=>$(id).addEventListener('input',()=>{['p75','p86'].forEach(p=>$(p).classList.remove('on'));run1()}));
+$('p75').onclick=()=>{$('cD').value=75;$('p75').classList.add('on');$('p86').classList.remove('on');run1()};
+$('p86').onclick=()=>{$('cD').value=86.25;$('p86').classList.add('on');$('p75').classList.remove('on');run1()};
+
+/* ================= TAB 2 ================= */
+const P2=['D','T','P'];const def2={D:[900,0],T:[600,0],P:[0,0]};
+$('in2').innerHTML=P2.map(p=>`<tr><td>${chip(p,BW)} ${BW[p].n}</td><td class="n"><input type="number" id="d2${p}" value="${def2[p][0]}" step="50"></td><td class="n"><input type="number" id="s2${p}" value="${def2[p][1]}" step="50"></td></tr>`).join('');
+let policy='month';
+document.querySelectorAll('#pol button').forEach(b=>b.onclick=()=>{policy=b.dataset.p;document.querySelectorAll('#pol button').forEach(x=>x.classList.toggle('on',x===b));run2()});
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function run2(){
+  const dem={},inv={};P2.forEach(p=>{dem[p]=Math.max(0,num('d2'+p));inv[p]=num('s2'+p)});
+  const P=P2.filter(p=>dem[p]>0);
+  const days=Math.max(1,Math.round(num('days')));
+  const avail=num('avail'),ct=Math.max(0.01,num('ct2')),co=num('co2'),vr=num('var2')/100;
+  const hold=$('hold2').checked;
+  const seq=($('mmpSeq2').value.toUpperCase().match(/[DTP]/g)||['D']).filter(c=>dem[c]>0);
+  const desc={month:'Each model is made once a month in one big batch (schedule a).',week:'The same quantity of every model is made every week (schedule b).',day:'The same quantity of every model is made every day (schedule c).',mmp:'Fans are made one at a time in the repeating mixed sequence, every day.'};
+  $('polDesc').textContent=desc[policy];
+  const leg=P.map(p=>`<span><i style="background:${BW[p].c}"></i>${BW[p].n}</span>`).join('');
+  $('leg2').innerHTML=leg+'<span><i style="background:#9aa0a6"></i>Changeover</span><span><i style="background:#eceef1"></i>Idle</span>';$('leg2b').innerHTML=leg;
+  let plan=[];
+  if(policy==='month')P.forEach(p=>plan.push({p,q:dem[p],st:1}));
+  else if(policy==='week'){const w=Math.max(1,Math.round(days/5));for(let k=0;k<w;k++)P.forEach(p=>plan.push({p,q:dem[p]/w,st:1+Math.round(k*days/w)}))}
+  else if(policy==='day'){for(let d=0;d<days;d++)P.forEach(p=>plan.push({p,q:dem[p]/days,st:d+1}))}
+  else{const cnt={};seq.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+    const missing=P.filter(p=>!cnt[p]);
+    if(missing.length){$('polDesc').innerHTML=desc.mmp+` <span style="color:var(--bad)">The sequence has no ${missing.map(p=>BW[p].n).join(', ')}, so those fans are never made.</span>`}
+    for(let d=0;d<days;d++){const reps=Math.max(...P.filter(p=>cnt[p]).map(p=>dem[p]/days/cnt[p]),0);const R=Math.round(reps);for(let r=0;r<R;r++)seq.forEach(c=>plan.push({p:c,q:1,st:d+1}))}}
+  plan=plan.filter(x=>x.q>0).map(x=>({...x}));
+  const r=rng(7);
+  let last=plan.length?plan[0].p:null,qi=0,changeovers=0,coTime=0,coRem=0;
+  const series={};P.forEach(p=>series[p]=[[0,inv[p]]]);
+  const dayBlocks=[];const made={};P.forEach(p=>made[p]=0);let invSum=0,maxBack=0,backDays={};P.forEach(p=>backDays[p]=0);
+  for(let d=1;d<=days;d++){
+    let t=0;const blocks=[];
+    if(coRem>0){const u=Math.min(coRem,avail);t+=u;coRem-=u;blocks.push({k:'co',m:u})}
+    while(coRem<=1e-9&&qi<plan.length&&t<avail-1e-9){
+      const run=plan[qi];
+      if(hold&&run.st>d)break;
+      if(run.p!==last){changeovers++;coTime+=co;last=run.p;const u=Math.min(co,avail-t);t+=u;coRem=co-u;if(u>0)blocks.push({k:'co',m:u});if(coRem>1e-9)break}
+      const qq=Math.min(run.q,(avail-t)/ct);
+      if(qq<=1e-9)break;
+      inv[run.p]+=qq;made[run.p]+=qq;t+=qq*ct;
+      const lb=blocks[blocks.length-1];if(lb&&lb.k===run.p)lb.m+=qq*ct;else blocks.push({k:run.p,m:qq*ct});
+      run.q-=qq;if(run.q<=1e-9)qi++;
+    }
+    blocks.push({k:'idle',m:Math.max(0,avail-t)});
+    P.forEach(p=>{const f=1+(vr?(r()*2-1)*vr:0);inv[p]-=dem[p]/days*f;if(inv[p]<-0.5)backDays[p]++;maxBack=Math.max(maxBack,-inv[p]);series[p].push([d,inv[p]])});
+    invSum+=P.reduce((a,p)=>a+Math.max(0,inv[p]),0);
+    dayBlocks.push(blocks);
+  }
+  const totalDem=P.reduce((a,p)=>a+dem[p],0)||1,totalMade=P.reduce((a,p)=>a+made[p],0);
+  $('k2').innerHTML=kpi(changeovers.toLocaleString('en-GB'),'Changeovers this month')+kpi(fmt(coTime/60,1)+' h','Time lost to changeovers',coTime>days*avail*0.15?'bad':'')+kpi(fmt(invSum/days,0),'Average finished stock (fans)')+kpi(fmt(maxBack,0),'Peak backorder (fans)',maxBack>0.5?'bad':'ok')+kpi(Math.min(100,Math.round(totalMade/totalDem*100))+'%','Monthly demand made',totalMade>=totalDem-0.5?'ok':'bad');
+  const g=$('gantt');g.style.gridTemplateColumns=`repeat(${days},1fr)`;
+  g.innerHTML=dayBlocks.map((bl,i)=>`<div class="cell" data-d="${i}">${bl.filter(b=>b.m>0.01).map(b=>`<div style="width:${b.m/avail*100}%;background:${b.k==='co'?'#9aa0a6':b.k==='idle'?'#eceef1':BW[b.k].c}"></div>`).join('')}</div>`).join('')+dayBlocks.map((b,i)=>`<div class="lab">${i+1}</div>`).join('');
+  g.querySelectorAll('.cell').forEach(c=>{c.onmousemove=e=>{const bl=dayBlocks[+c.dataset.d];const s={};bl.forEach(b=>s[b.k]=(s[b.k]||0)+b.m);showTip(e,`<b>Day ${+c.dataset.d+1}</b>`+P.filter(p=>s[p]).map(p=>`<br>${BW[p].n}: ${fmt(s[p]/ct,0)} fans`).join('')+(s.co?`<br>Changeover: ${fmt(s.co,0)} min`:'')+(s.idle>0.5?`<br>Idle: ${fmt(s.idle,0)} min`:''))};c.onmouseleave=hideTip});
+  lineChart($('ch2'),P.map(p=>({name:BW[p].n,color:BW[p].c,pts:series[p],marks:days<=31})),{h:300,xlab:'Working day',ylab:'Fans in stock',xmin:0,xmax:days,snap:true,xTicks:Array.from({length:days+1},(_,i)=>i).filter(i=>days<=25||i%5===0),tipX:x=>'End of day '+Math.max(0,Math.round(x)),aria:'Finished fans in stock by day'});
+}
+['days','avail','ct2','co2','var2','mmpSeq2','hold2'].forEach(id=>$(id).addEventListener('input',run2));
+P2.forEach(p=>{$('d2'+p).addEventListener('input',run2);$('s2'+p).addEventListener('input',run2)});
+
+/* ================= TAB 2: takt & work balance ================= */
+const WB0=[{n:'Fit motor',D:150,T:180,w:1},{n:'Wiring',D:180,T:220,w:1},{n:'Fit blades',D:120,T:160,w:1},{n:'Fit guard',D:150,T:200,w:2},{n:'Controls',D:120,T:170,w:2},{n:'Fasten',D:120,T:150,w:2},{n:'Run and safety test',D:360,T:420,w:3},{n:'Pack and label',D:180,T:240,w:3}];
+let wbTasks=WB0.map(t=>({...t}));
+function drawWBTasks(){
+  const N=Math.max(1,Math.min(6,Math.round(num('wbN'))));
+  wbTasks.forEach(t=>{if(t.w>N)t.w=N});
+  $('wbTasks').innerHTML=wbTasks.map((t,i)=>`<tr><td>${i+1}</td><td>${t.n}</td><td class="n"><input type="number" data-i="${i}" data-k="D" value="${t.D}" step="10" style="width:64px"></td><td class="n"><input type="number" data-i="${i}" data-k="T" value="${t.T}" step="10" style="width:64px"></td><td class="n"><select data-i="${i}">${Array.from({length:N},(_,k)=>`<option value="${k+1}" ${t.w===k+1?'selected':''}>${k+1}</option>`).join('')}</select></td></tr>`).join('');
+  $('wbTasks').querySelectorAll('input').forEach(el=>el.oninput=()=>{wbTasks[+el.dataset.i][el.dataset.k]=parseFloat(el.value)||0;runWB(false)});
+  $('wbTasks').querySelectorAll('select').forEach(el=>el.onchange=()=>{wbTasks[+el.dataset.i].w=+el.value;runWB(false)});
+}
+function runWB(redraw=true){
+  if(redraw)drawWBTasks();
+  const N=Math.max(1,Math.min(6,Math.round(num('wbN'))));
+  const D=Math.max(0,num('wbD')),T=Math.max(0,num('wbT')),days=Math.max(1,num('wbDays')),avail=num('wbAvail')*60;
+  const tot=D+T||1,sD=D/tot,sT=T/tot,takt=avail*days/tot;
+  $('wbTakt').innerHTML=`Takt = ${fmt(avail,0)} s × ${fmt(days,0)} days ÷ ${fmt(tot,0)} fans = <span class="r">${fmt(takt,1)} s</span> per fan<br>Mix: ${fmt(sD*100,0)}% Desk, ${fmt(sT*100,0)}% Tower`;
+  const W=Array.from({length:N},(_,k)=>({k:k+1,D:0,T:0,tasks:[]}));
+  wbTasks.forEach((t,i)=>{const w=W[Math.min(N,t.w)-1];w.D+=t.D;w.T+=t.T;w.tasks.push(i)});
+  W.forEach(w=>w.wt=sD*w.D+sT*w.T);
+  const total=W.reduce((a,w)=>a+w.wt,0);
+  const minOps=total/takt;const used=W.filter(w=>w.tasks.length).length;
+  const maxWt=Math.max(...W.map(w=>w.wt)),maxModel=Math.max(...W.map(w=>Math.max(sD>0?w.D:0,sT>0?w.T:0)));
+  const eff=total/(N*maxWt||1);
+  const buf=Math.max(0,Math.round(num('wbBuf')));const wip=used+buf;const lead=wip*takt;
+  const out=avail/maxWt;
+  $('kWB').innerHTML=kpi(fmt(takt,1)+' s','Takt time')+kpi(fmt(total,0)+' s','Total work content per fan (weighted)')+kpi(fmt(minOps,2)+' → '+Math.ceil(minOps-1e-9),'Minimum workers (work ÷ takt)',N>=Math.ceil(minOps-1e-9)?'ok':'bad')+kpi(fmt(maxWt,0)+' s','Cell cycle time (slowest worker, weighted)',maxWt<=takt+1e-9?'ok':'bad')+kpi(fmt(maxModel,0)+' s','Longest time for one model',maxModel<=takt+1e-9?'ok':'bad')+kpi(fmt(eff*100,0)+'%','Balance efficiency')+kpi(wip+' fans','Standard WIP ('+used+' in process + '+buf+' buffer)')+kpi(fmt(lead/60,1)+' min','Lead time through the cell (WIP × takt)');
+  // messages
+  const msgs=[];
+  W.forEach(w=>{
+    if(!w.tasks.length){msgs.push(['warn',`Worker ${w.k} has no tasks.`]);return}
+    const over=[];if(sD>0&&w.D>takt+1e-9)over.push(`Desk ${fmt(w.D,0)} s`);if(sT>0&&w.T>takt+1e-9)over.push(`Tower ${fmt(w.T,0)} s`);
+    if(w.wt>takt+1e-9)msgs.push(['bad',`Worker ${w.k} is overloaded even on average (${fmt(w.wt,0)} s > takt ${fmt(takt,0)} s): the cell cannot meet demand.`]);
+    else if(over.length)msgs.push(['warn',`Worker ${w.k}: ${over.join(' and ')} is above takt (${fmt(takt,0)} s). The average fits (${fmt(w.wt,0)} s), but two of these in a row will put worker ${w.k} behind. Rebalance, or keep these fans apart in the sequence.`]);
+    const ts=w.tasks;if(ts.length>1&&ts[ts.length-1]-ts[0]+1!==ts.length)msgs.push(['warn',`Worker ${w.k}'s tasks (${ts.map(i=>i+1).join(', ')}) are not next to each other in the sequence. This works only in a U-shaped cell, where the worker can reach both ends of the line.`]);
+  });
+  if(!msgs.some(m=>m[0]==='bad'||m[1].includes('above takt')||m[1].includes('no tasks')))msgs.unshift(['ok',`Every worker is within takt for both models. At its cycle time of ${fmt(maxWt,0)} s the cell can make about ${fmt(out,0)} fans a day, against ${fmt(tot/days,1)} needed.`]);
+  $('mWB').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join('');
+  // chart
+  const Wd=760,H=300,m={l:52,r:150,t:14,b:46};
+  const yMax=Math.max(takt*1.15,maxModel*1.08,200);const sc=(H-m.t-m.b)/yMax;const base=H-m.b;
+  const gw=(Wd-m.l-m.r)/N,bw=Math.min(60,gw*0.32);
+  let s=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Work balance chart">`;
+  const st=nice(yMax/4);for(let v=0;v<=yMax+1e-9;v+=st)s+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${base-v*sc}" y2="${base-v*sc}" stroke="${v===0?'#9aa0a6':'#eceef1'}"/><text x="${m.l-6}" y="${base-v*sc+4}" font-size="11" text-anchor="end" fill="#5f6368">${fmt(v,0)}</text>`;
+  const shadeD=['#257de0','#4f97e8'],shadeT=['#f47230','#f6905c'];
+  W.forEach((w,k)=>{
+    const cx=m.l+gw*k+gw/2;
+    [['D',cx-bw-3,shadeD],['T',cx+3,shadeT]].forEach(([mod,x0,shade])=>{
+      if((mod==='D'&&sD===0)||(mod==='T'&&sT===0))return;
+      let y=base;w.tasks.forEach((ti,j)=>{const v=wbTasks[ti][mod];const h=v*sc;y-=h;
+        s+=`<rect class="seg" data-i="${ti}" data-m="${mod}" x="${x0}" y="${y}" width="${bw}" height="${Math.max(0,h-1.5)}" fill="${shade[j%2]}"/>`;
+        if(h>15)s+=`<text x="${x0+bw/2}" y="${y+h/2+4}" font-size="11" text-anchor="middle" fill="#fff" pointer-events="none">${ti+1}</text>`});
+      const v=mod==='D'?w.D:w.T;s+=`<text x="${x0+bw/2}" y="${base-v*sc-5}" font-size="11.5" text-anchor="middle" fill="${v>takt+1e-9?'#c62828':'#191919'}" font-weight="600">${fmt(v,0)}</text>`;
+    });
+    s+=`<text x="${cx}" y="${base+18}" font-size="12.5" text-anchor="middle" fill="#191919">Worker ${w.k}</text><text x="${cx}" y="${base+34}" font-size="11" text-anchor="middle" fill="#5f6368">avg ${fmt(w.wt,0)} s</text>`;
+  });
+  s+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${base-takt*sc}" y2="${base-takt*sc}" stroke="#c62828" stroke-width="1.8" stroke-dasharray="6 4"/><text x="${Wd-m.r+8}" y="${base-takt*sc+4}" font-size="12" fill="#c62828" font-weight="600">Takt ${fmt(takt,0)} s</text>`;
+  s+=`<rect x="${Wd-m.r+8}" y="${base-42}" width="11" height="11" fill="#257de0"/><text x="${Wd-m.r+24}" y="${base-32}" font-size="12" fill="#5f6368">Desk</text><rect x="${Wd-m.r+8}" y="${base-22}" width="11" height="11" fill="#f47230"/><text x="${Wd-m.r+24}" y="${base-12}" font-size="12" fill="#5f6368">Tower</text>`;
+  s+=`<text transform="translate(12,${(m.t+base)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#5f6368">Work content per fan (s)</text></svg>`;
+  $('chWB').innerHTML=s;
+  $('chWB').querySelectorAll('.seg').forEach(r=>{r.onmousemove=e=>{const t=wbTasks[+r.dataset.i];showTip(e,`<b>Task ${+r.dataset.i+1}: ${t.n}</b><br>${r.dataset.m==='D'?'Desk':'Tower'}: ${t[r.dataset.m]} s`)};r.onmouseleave=hideTip});
+}
+['wbD','wbT','wbDays','wbAvail','wbBuf'].forEach(id=>$(id).addEventListener('input',()=>{['wb100','wb115'].forEach(b=>$(b).classList.remove('on'));runWB(false)}));
+$('wbN').addEventListener('input',()=>runWB(true));
+$('wb100').onclick=()=>{$('wbD').value=900;$('wbT').value=600;$('wb100').classList.add('on');$('wb115').classList.remove('on');runWB(false)};
+$('wb115').onclick=()=>{$('wbD').value=1035;$('wbT').value=690;$('wb115').classList.add('on');$('wb100').classList.remove('on');runWB(false)};
+$('wbReset').onclick=()=>{wbTasks=WB0.map(t=>({...t}));$('wbN').value=3;runWB(true)};
+
+drawWorkers();run1();runWB();run2();
+</script>
+</body>
+</html>
